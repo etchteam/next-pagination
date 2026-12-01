@@ -1,4 +1,4 @@
-import React, { EventHandler, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import NextLink from 'next/link'
 import Head from 'next/head'
@@ -25,7 +25,7 @@ interface PaginationProps {
   /**
    * A CSS modules style object
    */
-  theme?: { [key: string]: any }
+  theme?: { [key: string]: string }
   /**
    * An array of page size numbers
    */
@@ -39,9 +39,10 @@ interface PaginationProps {
    */
   setPageSizeText?: string
   /**
-   * Extra props to pass to the next.js links
+   * Extra props (or a callback receiving the target page number) to pass to the Next.js links
    */
-  linkProps?: { [key: string]: any }
+  linkProps?:
+    { [key: string]: unknown } | ((page: number) => { [key: string]: unknown })
 }
 
 const Pagination = ({
@@ -76,6 +77,9 @@ const Pagination = ({
       page
     })}`
 
+  const getLinkProps = (page: number) =>
+    typeof linkProps === 'function' ? linkProps(page) : linkProps
+
   return (
     <nav className={styles['next-pagination']} aria-label='pagination'>
       <Head>
@@ -95,7 +99,7 @@ const Pagination = ({
               prefetch={false}
               passHref
               legacyBehavior
-              {...linkProps}
+              {...getLinkProps(currentPage - 1)}
             >
               <Link label='Previous page' theme={styles}>
                 <Icon icon='chevron-left' />
@@ -131,7 +135,7 @@ const Pagination = ({
                   prefetch={false}
                   passHref
                   legacyBehavior
-                  {...linkProps}
+                  {...getLinkProps(Number(pageNumber))}
                 >
                   <Link label={`Page ${pageNumber}`} theme={styles}>
                     {pageNumber}
@@ -148,7 +152,7 @@ const Pagination = ({
               prefetch={false}
               passHref
               legacyBehavior
-              {...linkProps}
+              {...getLinkProps(currentPage + 1)}
             >
               <Link label='Next page' theme={styles}>
                 <Icon icon='chevron-right' />
